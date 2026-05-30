@@ -6,19 +6,15 @@ from datetime import datetime
 from anthropic import Anthropic, APIStatusError
 
 def health_check():
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
-    if not api_key:
-        timestamp = datetime.now().isoformat()
-        print(f"[{timestamp}] Health check: FAILED (ANTHROPIC_API_KEY not set)")
-        return 1
+    timestamp = datetime.now().isoformat()
 
     try:
-        client = Anthropic(api_key=api_key)
+        # Attempt to create client (will use ANTHROPIC_API_KEY env var or other auth methods)
+        client = Anthropic()
         start_time = time.time()
-        timestamp = datetime.now().isoformat()
 
         response = client.messages.create(
-            model="claude-opus-4-7",
+            model="claude-opus-4-8",
             max_tokens=10,
             messages=[
                 {"role": "user", "content": "ping"}
@@ -35,11 +31,15 @@ def health_check():
             return 1
 
     except APIStatusError as e:
-        timestamp = datetime.now().isoformat()
         print(f"[{timestamp}] Health check: FAILED ({e.status_code}: {e.message})")
         return 1
+    except TypeError as e:
+        if "authentication method" in str(e):
+            print(f"[{timestamp}] Health check: FAILED (No API key configured)")
+        else:
+            print(f"[{timestamp}] Health check: FAILED (TypeError: {str(e)})")
+        return 1
     except Exception as e:
-        timestamp = datetime.now().isoformat()
         print(f"[{timestamp}] Health check: FAILED ({type(e).__name__}: {str(e)})")
         return 1
 
