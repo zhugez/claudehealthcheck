@@ -28,7 +28,7 @@ def health_check():
         response_time = time.time() - start_time
 
         if response.stop_reason == "end_turn" and len(response.content) > 0:
-            print(f"[{timestamp}] Health check: OK")
+            print(f"[{timestamp}] Health check: OK (response time: {response_time:.3f}s)")
             return 0
         else:
             print(f"[{timestamp}] Health check: FAILED (unexpected response: {response.stop_reason})")
