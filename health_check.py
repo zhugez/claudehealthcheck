@@ -6,14 +6,9 @@ from datetime import datetime
 from anthropic import Anthropic, APIStatusError
 
 def health_check():
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
-    if not api_key:
-        timestamp = datetime.now().isoformat()
-        print(f"[{timestamp}] Health check: FAILED (ANTHROPIC_API_KEY not set)")
-        return 1
-
     try:
-        client = Anthropic(api_key=api_key)
+        # Use SDK default authentication (implicit from environment)
+        client = Anthropic()
         start_time = time.time()
         timestamp = datetime.now().isoformat()
 
